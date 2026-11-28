@@ -1,16 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Swimmduck Medha Bruti</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swimmduck Medha Bruti 2027</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5ff;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #ccd3e0;
+}
+h1, h2 { text-align: center; color: #123b75; }
+p { text-align: center; }
+label { display: block; margin-top: 14px; font-weight: bold; }
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  box-sizing: border-box;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  background: #123b75;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  font-size: 17px;
+}
+.note { color: #555; font-size: 13px; }
+</style>
 </head>
 <body>
-    <h1>Swimmduck Medha Bruti 2027</h1>
-    <h2>Swimmduck Gram Vikash Foundation</h2>
-    <p>Welcome to our Online Scholarship Examination.</p>
-    <p>ସ୍ୱାଗତମ୍ – ମେଧାବୃତ୍ତି ପରୀକ୍ଷା ୨୦୨୭</p>
-    <button>Student Registration</button>
-    <button>Student Login</button>
+<div class="container">
+<h1>Swimmduck Medha Bruti 2027</h1>
+<h2>ସ୍ୱିମ୍‌ଡକ୍ ମେଧାବୃତ୍ତି ପରୀକ୍ଷା</h2>
+<p>Swimmduck Gram Vikash Foundation</p>
+<hr>
+
+<h2>Student Registration</h2>
+
+<form>
+<label>Student Full Name</label>
+<input type="text" placeholder="Enter student name" required>
+
+<label>Father's Name</label>
+<input type="text" placeholder="Enter father's name" required>
+
+<label>Mother's Name</label>
+<input type="text" placeholder="Enter mother's name" required>
+
+<label>Date of Birth</label>
+<input type="date" required>
+
+<label>Select Class</label>
+<select required>
+<option value="">Select Class</option>
+<option>Class 1</option>
+<option>Class 2</option>
+<option>Class 3</option>
+<option>Class 4</option>
+<option>Class 5</option>
+<option>Class 6</option>
+<option>Class 7</option>
+<option>Class 8</option>
+<option>Class 9</option>
+<option>Class 10</option>
+</select>
+
+<label>Mobile Number</label>
+<input type="tel" placeholder="Enter mobile number" required>
+
+<label>Email (Optional)</label>
+<input type="email" placeholder="Enter email">
+
+<label>School Name</label>
+<input type="text" placeholder="Enter school name" required>
+
+<label>District</label>
+<input type="text" placeholder="Enter district" required>
+
+<p class="note">Registration fee: ₹120</p>
+<p class="note">This is a demo form. Registration and payment are not active yet.</p>
+
+<button type="button" onclick="alert('Online registration will be available soon.')">
+Registration Coming Soon
+</button>
+</form>
+</div>
 </body>
 </html>
