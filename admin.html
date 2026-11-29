@@ -95,7 +95,7 @@ async function loadStudents(){
 }
 async function downloadExcel(){
  const {data,error}=await db.from("Students")
- .select("Registration_number,Student_Name,Father_Name,Date_of_Birth,Class,Mobile_Number,Email,School_Name,District,created_at")
+ .select("Registration_number,Student_Name,Father_Name,Date_of_Birth,Class,Mobile_Number,Email,School_Name,District,Payment_Status,created_at")
  .order("created_at",{ascending:false});
 
  if(error){
