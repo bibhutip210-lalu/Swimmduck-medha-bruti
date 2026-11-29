@@ -1,104 +1,178 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swimmduck Medha Bruti 2027</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f1f5ff;
-  margin: 0;
-  padding: 20px;
-}
-.container {
-  max-width: 600px;
-  margin: auto;
-  background: white;
-  padding: 25px;
-  border-radius: 14px;
-  box-shadow: 0 3px 15px #ccd3e0;
-}
-h1, h2 { text-align: center; color: #123b75; }
-p { text-align: center; }
-label { display: block; margin-top: 14px; font-weight: bold; }
-input, select {
-  width: 100%;
-  padding: 12px;
-  margin-top: 6px;
-  box-sizing: border-box;
-  border: 1px solid #bbb;
-  border-radius: 6px;
-}
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 22px;
-  background: #123b75;
-  color: white;
-  border: 0;
-  border-radius: 7px;
-  font-size: 17px;
-}
-.note { color: #555; font-size: 13px; }
+body{font-family:Arial;background:#f1f5ff;margin:0;padding:18px}
+.container{max-width:600px;margin:auto;background:white;padding:24px;border-radius:14px;box-shadow:0 3px 15px #ccd3e0}
+h1,h2{text-align:center;color:#123b75}
+label{display:block;margin-top:14px;font-weight:bold}
+input,select{width:100%;padding:12px;margin-top:6px;box-sizing:border-box;border:1px solid #bbb;border-radius:6px}
+button{width:100%;padding:14px;margin-top:22px;background:#123b75;color:white;border:0;border-radius:7px;font-size:17px}
+.note{color:#555;font-size:13px;text-align:center}
+#message{margin-top:18px;text-align:center;font-weight:bold;overflow-wrap:anywhere}
+.captcha{margin-top:18px}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>Swimmduck Medha Bruti 2027</h1>
 <h2>ସ୍ୱିମ୍‌ଡକ୍ ମେଧାବୃତ୍ତି ପରୀକ୍ଷା</h2>
-<p>Swimmduck Gram Vikash Foundation</p>
+<p style="text-align:center">Swimmduck Gram Vikash Foundation</p>
 <hr>
-
 <h2>Student Registration</h2>
 
-<form>
+<form id="registrationForm">
 <label>Student Full Name</label>
-<input type="text" placeholder="Enter student name" required>
+<input id="studentName" maxlength="100" required>
 
 <label>Father's Name</label>
-<input type="text" placeholder="Enter father's name" required>
-
-<label>Mother's Name</label>
-<input type="text" placeholder="Enter mother's name" required>
+<input id="fatherName" maxlength="100" required>
 
 <label>Date of Birth</label>
-<input type="date" required>
+<input id="dob" type="date" required>
 
 <label>Select Class</label>
-<select required>
+<select id="studentClass" required>
 <option value="">Select Class</option>
-<option>Class 1</option>
-<option>Class 2</option>
-<option>Class 3</option>
-<option>Class 4</option>
-<option>Class 5</option>
-<option>Class 6</option>
-<option>Class 7</option>
-<option>Class 8</option>
-<option>Class 9</option>
-<option>Class 10</option>
+<option value="1">Class 1</option>
+<option value="2">Class 2</option>
+<option value="3">Class 3</option>
+<option value="4">Class 4</option>
+<option value="5">Class 5</option>
+<option value="6">Class 6</option>
+<option value="7">Class 7</option>
+<option value="8">Class 8</option>
+<option value="9">Class 9</option>
+<option value="10">Class 10</option>
 </select>
 
 <label>Mobile Number</label>
-<input type="tel" placeholder="Enter mobile number" required>
+<input id="mobile" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" required>
 
 <label>Email (Optional)</label>
-<input type="email" placeholder="Enter email">
+<input id="email" type="email">
 
 <label>School Name</label>
-<input type="text" placeholder="Enter school name" required>
+<input id="school" maxlength="150" required>
 
 <label>District</label>
-<input type="text" placeholder="Enter district" required>
+<input id="district" maxlength="100" required>
 
 <p class="note">Registration fee: ₹120</p>
-<p class="note">This is a demo form. Registration and payment are not active yet.</p>
+<p class="note">Test version. Payment is not active.</p>
 
-<button type="button" onclick="alert('Online registration will be available soon.')">
-Registration Coming Soon
-</button>
+<label>CAPTCHA 1 – Account Verification</label>
+<div id="captcha1" class="captcha"></div>
+
+<label>CAPTCHA 2 – Registration Verification</label>
+<div id="captcha2" class="captcha"></div>
+
+<button id="submitButton" type="submit">Submit Test Registration</button>
 </form>
+<div id="message"></div>
 </div>
+
+<script>
+const SUPABASE_URL = "https://onbocggozzzhqglkpigm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = sb_publishable_JvzW3XMDAX38903KPnlhEw_dbphgA9y
+const TURNSTILE_SITE_KEY = 0x4AAAAAAGYecB2n-jX0m452
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let authCaptchaToken = "";
+  let authWidgetId = "";
+let registrationWidgetId = "";
+let registrationCaptchaToken = "";
+ window.onload = function() {
+  authWidgetId = turnstile.render("#captcha1", {
+    sitekey: TURNSTILE_SITE_KEY,
+    callback: function(token) {
+      authCaptchaToken = token;
+    },
+    "expired-callback": function() {
+      authCaptchaToken = "";
+    }
+  });
+
+ registrationWidgetId = turnstile.render("#captcha2", {
+    sitekey: TURNSTILE_SITE_KEY,
+    callback: function(token) {
+      registrationCaptchaToken = token;
+    },
+    "expired-callback": function() {
+      registrationCaptchaToken = "";
+    }
+  });
+};
+
+document.getElementById("registrationForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("message");
+  const button = document.getElementById("submitButton");
+
+  if (!authCaptchaToken || !registrationCaptchaToken) {
+    message.textContent = "Please complete both CAPTCHA checks.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Please wait...";
+
+  try {
+    const { data: authData, error: authError } =
+      await client.auth.signInAnonymously({
+        options: { captchaToken: authCaptchaToken }
+      });
+
+    if (authError) throw authError;
+
+    const { data, error } = await client.functions.invoke(
+      "student-register-v2",
+      {
+        body: {
+          Student_Name: document.getElementById("studentName").value.trim(),
+          Father_Name: document.getElementById("fatherName").value.trim(),
+          Date_of_Birth: document.getElementById("dob").value,
+          Class: Number(document.getElementById("studentClass").value),
+          Mobile_Number: document.getElementById("mobile").value.trim(),
+          Email: document.getElementById("email").value.trim(),
+          School_Name: document.getElementById("school").value.trim(),
+          District: document.getElementById("district").value.trim(),
+          turnstileToken: registrationCaptchaToken
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Registration failed");
+    }
+
+    message.textContent =
+      "Registration successful! Number: " + data.registration_number;
+
+    document.getElementById("registrationForm").reset();
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Registration failed: " + error.message;
+  } finally {
+    authCaptchaToken = "";
+    registrationCaptchaToken = "";
+    button.disabled = false;
+    turnstile.reset(authWidgetId);
+turnstile.reset(registrationWidgetId);
+  }
+});
+</script>
 </body>
 </html>
