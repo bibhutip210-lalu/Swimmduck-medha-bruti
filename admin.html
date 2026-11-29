@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swimmduck Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f3f5f9;margin:0;padding:20px}
+.container{max-width:1000px;margin:auto;background:white;padding:20px;border-radius:12px}
+input,button{padding:12px;margin:7px 0;width:100%;box-sizing:border-box}
+button{background:#1456a0;color:white;border:0;border-radius:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{padding:9px;border:1px solid #ddd;text-align:left}
+#dashboard{display:none;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Swimmduck Medha Bruti 2027</h2>
+<h3>Admin Login</h3>
+
+<div id="login">
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard">
+<h3>Student Registration List</h3>
+<button onclick="loadStudents()">Refresh Student List</button>
+<button onclick="logout()">Logout</button>
+<p id="count"></p>
+<table>
+<thead>
+<tr><th>Registration No.</th><th>Student Name</th><th>Class</th><th>Mobile</th><th>District</th></tr>
+</thead>
+<tbody id="students"></tbody>
+</table>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://onbocggozzzhqglkpigm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_JvzW3XMDAX38903KPnlhEw_dbphgA9y";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+ msg.textContent="Checking login...";
+
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent="Login failed. Check email and password.";return;}
+
+ const {data:admin,error:adminError}=await db
+ .from("admin_users").select("user_id")
+ .eq("user_id",data.user.id).maybeSingle();
+
+ if(adminError || !admin){
+   await db.auth.signOut();
+   msg.textContent="You are not an authorised admin.";
+   return;
+ }
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+ await loadStudents();
+}
+
+async function loadStudents(){
+ const {data,error}=await db.from("Students")
+ .select("Registration_number,Student_Name,Class,Mobile_Number,District")
+ .order("created_at",{ascending:false});
+
+ if(error){alert("Could not load students. Please check access.");return;}
+
+ document.getElementById("count").textContent="Total registrations: "+data.length;
+ document.getElementById("students").innerHTML=data.map(s=>
+ `<tr>
+ <td>${safe(s.Registration_number)}</td>
+ <td>${safe(s.Student_Name)}</td>
+ <td>${safe(s.Class)}</td>
+ <td>${safe(s.Mobile_Number)}</td>
+ <td>${safe(s.District)}</td>
+ </tr>`).join("");
+}
+
+function safe(value){
+ const el=document.createElement("td");
+ el.textContent=value ?? "";
+ return el.innerHTML;
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+</script>
+</body>
+</html>
