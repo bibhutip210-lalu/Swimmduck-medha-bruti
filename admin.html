@@ -15,6 +15,7 @@ table{width:100%;border-collapse:collapse;margin-top:20px}
 th,td{padding:9px;border:1px solid #ddd;text-align:left}
 #dashboard{display:none;overflow-x:auto}
 </style>
+ <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <div class="container">
@@ -31,6 +32,7 @@ th,td{padding:9px;border:1px solid #ddd;text-align:left}
 <div id="dashboard">
 <h3>Student Registration List</h3>
 <button onclick="loadStudents()">Refresh Student List</button>
+ <button onclick="downloadExcel()">Download Excel</button>
 <button onclick="logout()">Logout</button>
 <p id="count"></p>
 <table>
@@ -89,7 +91,21 @@ async function loadStudents(){
  <td>${safe(s.District)}</td>
  </tr>`).join("");
 }
+async function downloadExcel(){
+ const {data,error}=await db.from("Students")
+ .select("Registration_number,Student_Name,Father_Name,Date_of_Birth,Class,Mobile_Number,Email,School_Name,District,created_at")
+ .order("created_at",{ascending:false});
 
+ if(error){
+   alert("Excel download failed");
+   return;
+ }
+
+ const sheet=XLSX.utils.json_to_sheet(data);
+ const book=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(book,sheet,"Students");
+ XLSX.writeFile(book,"Swimmduck_Student_List.xlsx");
+}
 function safe(value){
  const el=document.createElement("td");
  el.textContent=value ?? "";
