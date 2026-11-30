@@ -164,7 +164,9 @@ if (!document.getElementById("guardianConsent").checked) {
           Email: document.getElementById("email").value.trim(),
           School_Name: document.getElementById("school").value.trim(),
           District: document.getElementById("district").value.trim(),
-          turnstileToken: registrationCaptchaToken
+Guardian_Consent: document.getElementById("guardianConsent").checked,
+Consent_Policy_Version: "2027-v1",
+turnstileToken: registrationCaptchaToken
         }
       }
     );
