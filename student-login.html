@@ -14,6 +14,7 @@ p{text-align:center;color:#555}
 label{display:block;margin-top:16px;font-weight:bold}
 input{width:100%;box-sizing:border-box;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:16px}
 button{width:100%;padding:13px;margin-top:20px;background:#17365D;color:white;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6}
 #message{text-align:center;margin-top:18px;color:#17365D}
 .note{font-size:13px;color:#777}
 </style>
@@ -28,13 +29,13 @@ button{width:100%;padding:13px;margin-top:20px;background:#17365D;color:white;bo
 <input id="registration" type="text" placeholder="SWM2027-00001" required>
 
 <label>Guardian Mobile Number</label>
-<input id="mobile" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="Enter registered mobile" required>
+<input id="mobile" type="tel" maxlength="10" pattern="[6-9][0-9]{9]" placeholder="Enter registered mobile" required>
 
-<button type="submit" id="loginButton">Continue</button>
+<button type="submit" id="loginButton">Verify Details</button>
 </form>
 
 <div id="message"></div>
-<p class="note">OTP login will be activated after SMS provider setup.</p>
+<p class="note">SMS OTP service will be activated after provider setup.</p>
 </div>
 
 <script>
@@ -43,14 +44,42 @@ const SUPABASE_KEY = "sb_publishable_JvzW3XMDAX38903KPnlhEw_dbphgA9y";
 
 const client = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
+  SUPABASE_KEY
 );
 
-document.getElementById("loginForm").addEventListener("submit", function(event){
+document.getElementById("loginForm").addEventListener("submit", async function(event){
   event.preventDefault();
 
-  document.getElementById("message").textContent =
-    "Student login page is ready. OTP service will be connected after setup.";
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("message");
+
+  button.disabled = true;
+  message.textContent = "Checking details...";
+
+  try {
+    const { data, error } = await client.functions.invoke(
+      "student-login-start",
+      {
+        body: {
+          registration_number: document.getElementById("registration").value.trim(),
+          mobile: document.getElementById("mobile").value.trim()
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Verification failed");
+    }
+
+    message.textContent = data.message;
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = error.message || "Verification failed";
+  } finally {
+    button.disabled = false;
+  }
 });
 </script>
 </body>
