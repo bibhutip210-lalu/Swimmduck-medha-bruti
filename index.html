@@ -67,6 +67,20 @@ button{width:100%;padding:14px;margin-top:22px;background:#123b75;color:white;bo
 <p class="note">Registration fee: ₹120</p>
 <p class="note">Test version. Payment is not active.</p>
 
+<div style="margin-top:20px;padding:14px;background:#f1f5ff;border-radius:8px;">
+  <label style="display:flex;align-items:flex-start;gap:10px;font-weight:normal;">
+    <input
+      type="checkbox"
+      id="guardianConsent"
+      required
+      style="width:18px;height:18px;margin-top:3px;flex-shrink:0;"
+    >
+    <span>
+      I am the parent or legal guardian of the student, and I give my consent for registration and participation in Swimmduck Medha Bruti 2027. I agree to the Privacy Policy and Terms & Conditions.
+    </span>
+  </label>
+</div>
+
 <label>CAPTCHA 1 – Account Verification</label>
 <div id="captcha1" class="captcha"></div>
 
@@ -115,7 +129,10 @@ let registrationCaptchaToken = "";
 
 document.getElementById("registrationForm").addEventListener("submit", async function(event) {
   event.preventDefault();
-
+if (!document.getElementById("guardianConsent").checked) {
+  alert("Parent/Guardian consent is required.");
+  return;
+}
   const message = document.getElementById("message");
   const button = document.getElementById("submitButton");
 
